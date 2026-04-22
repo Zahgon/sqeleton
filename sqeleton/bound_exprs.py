@@ -23,7 +23,7 @@ class BoundNode(ExprNode):
 
             @wraps(value)
             def bound_method(*args, **kw):
-                return BoundNode(self.database, value(*args, **kw))
+                pass
 
             return bound_method
         return value
@@ -33,7 +33,7 @@ class BoundNode(ExprNode):
 
     @property
     def type(self):
-        return self.node.type
+        pass
 
     def compile(self, c: AbstractCompiler) -> str:
         assert c.database is self.database
@@ -41,7 +41,7 @@ class BoundNode(ExprNode):
 
 
 def bind_node(node, database):
-    return BoundNode(database, node)
+    pass
 
 
 ExprNode.bind = bind_node
@@ -53,27 +53,18 @@ class BoundTable(BoundNode):  # ITable
     node: TablePath
 
     def with_schema(self, schema):
-        table_path = self.node.replace(schema=schema)
-        return self.replace(node=table_path)
+        pass
 
     def query_schema(self, *, refine: bool = True, refine_where = None, case_sensitive=True):
-        table_path = self.node
-
-        if table_path.schema:
-            return self
-
-        raw_schema = self.database.query_table_schema(table_path.path)
-        schema, _samples = self.database.process_query_table_schema(table_path.path, raw_schema, refine, refine_where)
-        schema = create_schema(self.database, table_path.path, schema, case_sensitive)
-        return self.with_schema(schema)
+        pass
 
     @property
     def schema(self):
-        return self.node.schema
+        pass
 
 
 def bound_table(database: AbstractDatabase, table_path: Union[TablePath, str, tuple], **kw):
-    return BoundTable(database, table(table_path, **kw))
+    pass
 
 
 if TYPE_CHECKING:

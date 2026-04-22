@@ -37,14 +37,7 @@ class CompiledCode:
 
 
 def eval_template(query_template: str, data_dict: Dict[str, Any], arg_symbol) -> Tuple[str, list]:
-    args = []
-
-    def replace_match(match):
-        varname = match.group(1)
-        args.append(data_dict[varname])
-        return arg_symbol
-
-    return re.sub("\xff" + r"\[(\w+)\]", replace_match, query_template), args
+    pass
 
 
 @dataclass
@@ -63,7 +56,7 @@ class Compiler(AbstractCompiler):
 
     @property
     def dialect(self) -> AbstractDialect:
-        return self.database.dialect
+        pass
 
     def compile(self, elem: Any, params: Optional[Dict[str, Any]] = None) -> str:
         if params:
@@ -83,23 +76,7 @@ class Compiler(AbstractCompiler):
         return res
 
     def compile_with_args(self, elem: Any, params: Optional[Dict[str, Any]] = None) -> CompiledCode:
-        assert self._is_root
-
-        if self.dialect.ARG_SYMBOL is not None:
-            # Only enable if the database supports args. Otherwise compile normally
-            self = self.replace(_args_enabled=True)
-
-        res = self.compile(elem, params)
-        if res is SKIP:
-            return SKIP
-
-        if self._args:
-            res, args = eval_template(res, self._args, self.dialect.ARG_SYMBOL)
-            self._args.clear()
-        else:
-            args = []
-
-        return CompiledCode(res, args, elem.type)
+        pass
 
     def _add_as_param(self, elem):
         if self._args_enabled:
@@ -155,8 +132,7 @@ class Compiler(AbstractCompiler):
         return f"{prefix}{self._counter[0]}"
 
     def new_unique_table_name(self, prefix="tmp") -> DbPath:
-        self._counter[0] += 1
-        return self.database.parse_table_name(f"{prefix}{self._counter[0]}_{'%x'%random.randrange(2**32)}")
+        pass
 
     def add_table_context(self, *tables: Sequence, **kw):
         new_context = self._table_context + list(filter(None, tables))
@@ -529,7 +505,7 @@ class SelectCompiler(AbstractCompiler):
 
     @property
     def dialect(self):
-        return self.c.dialect
+        pass
 
     def add_table_context(self, *tables: t.Sequence, **kw):
         return SelectCompiler(self.c.add_table_context(*tables, **kw))

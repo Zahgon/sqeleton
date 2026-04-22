@@ -117,7 +117,7 @@ class Dialect(BaseDialect, Mixin_Schema, Mixin_OptimizerHints):
         return f"/*+ {s} */ "
 
     def set_timezone_to_utc(self) -> str:
-        return "SET @@session.time_zone='+00:00'"
+        pass
 
 
 class MySQL(ThreadedDatabase):

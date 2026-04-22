@@ -60,7 +60,7 @@ class _Schema(CaseAwareMapping[Union[type, _Field]]):
         return schema
 
 def options(**kw) -> Any:   # Any, so that type-checking doesn't complain
-    return Options(**kw)
+    pass
 
 
 def create_schema(db: AbstractDatabase, table_path: DbPath, schema: dict, case_sensitive: bool) -> CaseAwareMapping:

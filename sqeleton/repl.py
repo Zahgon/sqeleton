@@ -166,10 +166,7 @@ def add_keywords(new_keywords):
 
 
 def _code_is_valid(code: str):
-    if code:
-        if code[0].isalnum():
-            return code[-1] in ";\n"
-    return True
+    pass
 
 
 def repl(uri, prompt=" >> "):
@@ -191,8 +188,7 @@ def repl(uri, prompt=" >> "):
 
         @Condition
         def multiline_filter():
-            text = get_app().layout.get_buffer_by_name("DEFAULT_BUFFER").text
-            return not _code_is_valid(text)
+            pass
 
         prompt = f"{db_name}> "
         while True:

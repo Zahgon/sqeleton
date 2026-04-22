@@ -30,25 +30,13 @@ def drop_table(db, tbl):
 
 def _append_to_table_oracle(path: DbPath, expr: Expr):
     """See append_to_table"""
-    assert expr.schema, expr
-    t = table(path, schema=expr.schema)
-    with suppress(QueryError):
-        yield t.create()  # uses expr.schema
-        yield commit
-    yield t.insert_expr(expr)
-    yield commit
+    pass
 
 
 def _append_to_table(path: DbPath, expr: Expr):
     """Append to table"""
-    assert expr.schema, expr
-    t = table(path, schema=expr.schema)
-    yield t.create(if_not_exists=True)  # uses expr.schema
-    yield commit
-    yield t.insert_expr(expr)
-    yield commit
+    pass
 
 
 def append_to_table(db, path, expr):
-    f = _append_to_table_oracle if isinstance(db, Oracle) else _append_to_table
-    db.query(f(path, expr))
+    pass

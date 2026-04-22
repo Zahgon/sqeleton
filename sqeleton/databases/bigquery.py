@@ -25,9 +25,7 @@ from .base import TIMESTAMP_PRECISION_POS, ThreadLocalInterpreter, Mixin_RandomS
 
 @import_helper(text="Please install BigQuery and configure your google-cloud access.")
 def import_bigquery():
-    from google.cloud import bigquery
-
-    return bigquery
+    pass
 
 
 class Mixin_MD5(AbstractMixin_MD5):
@@ -153,42 +151,23 @@ class BigQuery(Database):
         self.default_schema = dataset
 
     def _normalize_returned_value(self, value):
-        if isinstance(value, bytes):
-            return value.decode()
-        return value
+        pass
 
     def _query_atom(self, sql_code: str):
-        from google.cloud import bigquery
-
-        try:
-            result = self._client.query(sql_code).result()
-            columns = [c.name for c in result.schema]
-            rows = list(result)
-        except Exception as e:
-            msg = "Exception when trying to execute SQL code:\n    %s\n\nGot error: %s"
-            raise ConnectError(msg % (sql_code, e))
-
-        if rows and isinstance(rows[0], bigquery.table.Row):
-            rows = [tuple(self._normalize_returned_value(v) for v in row.values()) for row in rows]
-        return QueryResult(rows, columns)
+        pass
 
     def _query(self, sql_code: Union[str, ThreadLocalInterpreter]) -> QueryResult:
-        return apply_query(self._query_atom, sql_code)
+        pass
 
     def close(self):
         super().close()
         self._client.close()
 
     def select_table_schema(self, path: DbPath) -> str:
-        project, schema, name = self._normalize_table_path(path)
-        return (
-            "SELECT column_name, data_type, 6 as datetime_precision, 38 as numeric_precision, 9 as numeric_scale "
-            f"FROM `{project}`.`{schema}`.INFORMATION_SCHEMA.COLUMNS "
-            f"WHERE table_name = '{name}' AND table_schema = '{schema}'"
-        )
+        pass
 
     def query_table_unique_columns(self, path: DbPath) -> List[str]:
-        return []
+        pass
 
     def _normalize_table_path(self, path: DbPath) -> DbPath:
         if len(path) == 0:
@@ -210,4 +189,4 @@ class BigQuery(Database):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass

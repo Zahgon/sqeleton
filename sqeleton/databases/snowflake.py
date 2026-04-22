@@ -34,11 +34,7 @@ from .base import (
 
 @import_helper("snowflake")
 def import_snowflake():
-    import snowflake.connector
-    from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.backends import default_backend
-
-    return snowflake, serialization, default_backend
+    pass
 
 
 class Mixin_MD5(AbstractMixin_MD5):
@@ -136,7 +132,7 @@ class Dialect(BaseDialect, Mixin_Schema):
         return table("INFORMATION_SCHEMA", "TABLES")
 
     def set_timezone_to_utc(self) -> str:
-        return "ALTER SESSION SET TIMEZONE = 'UTC'"
+        pass
 
     def optimizer_hints(self, hints: str) -> str:
         raise NotImplementedError("Optimizer hints not yet implemented in snowflake")
@@ -193,20 +189,11 @@ class Snowflake(Database):
 
     def _query(self, sql_code: Union[str, ThreadLocalInterpreter]):
         "Uses the standard SQL cursor interface"
-        return self._query_conn(self._conn, sql_code)
+        pass
 
     def select_table_schema(self, path: DbPath) -> str:
         """Provide SQL for selecting the table schema as (name, type, date_prec, num_prec)"""
-        database, schema, name = self._normalize_table_path(path)
-        info_schema_path = ["information_schema", "columns"]
-        if database:
-            info_schema_path.insert(0, database)
-
-        return (
-            "SELECT column_name, data_type, datetime_precision, numeric_precision, numeric_scale "
-            f"FROM {'.'.join(info_schema_path)} "
-            f"WHERE table_name = '{name}' AND table_schema = '{schema}'"
-        )
+        pass
 
     def _normalize_table_path(self, path: DbPath) -> DbPath:
         if len(path) == 1:
@@ -222,7 +209,7 @@ class Snowflake(Database):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass
 
     def query_table_unique_columns(self, path: DbPath) -> List[str]:
-        return []
+        pass

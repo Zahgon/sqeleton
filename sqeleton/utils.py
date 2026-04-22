@@ -37,8 +37,7 @@ class WeakCache:
         return k
 
     def add(self, key: Union[dict, Hashable], value: Any):
-        key = self._hashable_key(key)
-        self._cache[key] = ref(value)
+        pass
 
     def get(self, key: Union[dict, Hashable]) -> Any:
         key = self._hashable_key(key)
@@ -64,18 +63,11 @@ def join_iter(joiner: Any, iterable: Iterable) -> Iterable:
 
 def safezip(*args):
     "zip but makes sure all sequences are the same length"
-    lens = list(map(len, args))
-    if len(set(lens)) != 1:
-        raise ValueError(f"Mismatching lengths in arguments to safezip: {lens}")
-    return zip(*args)
+    pass
 
 
 def is_uuid(u):
-    try:
-        UUID(u)
-    except ValueError:
-        return False
-    return True
+    pass
 
 
 def match_regexps(regexps: Dict[str, Any], s: str) -> Generator[tuple, None, None]:
@@ -100,7 +92,7 @@ class CaseAwareMapping(MutableMapping[str, V]):
         ...
 
     def new(self, initial=()):
-        return type(self)(initial)
+        pass
 
 
 class CaseInsensitiveDict(CaseAwareMapping[V]):
@@ -138,7 +130,7 @@ class CaseSensitiveDict(dict, CaseAwareMapping):
         return key
 
     def as_insensitive(self):
-        return CaseInsensitiveDict(self)
+        pass
 
 
 # -- Alphanumerics --
@@ -149,12 +141,10 @@ alphanums = " -" + string.digits + string.ascii_uppercase + "_" + string.ascii_l
 class ArithString(ABC):
     @classmethod
     def new(cls, *args, **kw):
-        return cls(*args, **kw)
+        pass
 
     def range(self, other: "ArithString", count: int):
-        assert isinstance(other, ArithString)
-        checkpoints = split_space(self.int, other.int, count)
-        return [self.new(int=i) for i in checkpoints]
+        pass
 
     # @property
     # @abstractmethod
@@ -182,32 +172,19 @@ class ArithUUID(UUID, ArithString):
 
 
 def numberToAlphanum(num: int, base: str = alphanums) -> str:
-    digits = []
-    while num > 0:
-        num, remainder = divmod(num, len(base))
-        digits.append(remainder)
-    return "".join(base[i] for i in digits[::-1])
+    pass
 
 
 def alphanumToNumber(alphanum: str, base: str = alphanums) -> int:
-    num = 0
-    for c in alphanum:
-        num = num * len(base) + base.index(c)
-    return num
+    pass
 
 
 def justify_alphanums(s1: str, s2: str):
-    max_len = max(len(s1), len(s2))
-    s1 = s1.ljust(max_len)
-    s2 = s2.ljust(max_len)
-    return s1, s2
+    pass
 
 
 def alphanums_to_numbers(s1: str, s2: str):
-    s1, s2 = justify_alphanums(s1, s2)
-    n1 = alphanumToNumber(s1)
-    n2 = alphanumToNumber(s2)
-    return n1, n2
+    pass
 
 
 class ArithAlphanumeric(ArithString):
@@ -246,10 +223,7 @@ class ArithAlphanumeric(ArithString):
         return NotImplemented
 
     def range(self, other: "ArithAlphanumeric", count: int):
-        assert isinstance(other, ArithAlphanumeric)
-        n1, n2 = alphanums_to_numbers(self._str, other._str)
-        split = split_space(n1, n2, count)
-        return [self.new(numberToAlphanum(s)) for s in split]
+        pass
 
     def __sub__(self, other: "Union[ArithAlphanumeric, int]") -> float:
         if isinstance(other, ArithAlphanumeric):
@@ -274,7 +248,7 @@ class ArithAlphanumeric(ArithString):
         return self._str == other._str
 
     def new(self, *args, **kw):
-        return type(self)(*args, **kw, max_len=self._max_len)
+        pass
 
 
 def number_to_human(n):
@@ -289,9 +263,7 @@ def number_to_human(n):
 
 
 def split_space(start, end, count) -> List[int]:
-    size = end - start
-    assert count <= size, (count, size)
-    return list(range(start, end, (size + 1) // (count + 1)))[1 : count + 1]
+    pass
 
 
 def remove_passwords_in_dict(d: dict, replace_with: str = "***"):

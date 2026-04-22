@@ -33,8 +33,7 @@ ellipsis = type(Ellipsis)
 
 def cache(user_function, /):
     'Simple lightweight unbounded cache.  Sometimes called "memoize".'
-    # Taken from https://github.com/python/cpython/blob/3.11/Lib/functools.py
-    return lru_cache(maxsize=None)(user_function)
+    pass
 
 
 class CompilableNode(Compilable):
@@ -59,7 +58,7 @@ class ExprNode(CompilableNode):
     "Base class for query expression nodes"
 
     def cast_to(self, to):
-        return Cast(self, to)
+        pass
 
 
 # Query expressions can only interact with objects that are an instance of 'Expr'
@@ -75,9 +74,7 @@ class Code(ExprNode, Root):
 
 
 def _expr_type(e: Expr) -> type:
-    if isinstance(e, ExprNode):
-        return e.type
-    return type(e)
+    pass
 
 
 @dataclass
@@ -89,7 +86,7 @@ class Alias(ExprNode):
 
     @property
     def type(self):
-        return _expr_type(self.expr)
+        pass
 
 
 def _drop_skips(exprs):
@@ -142,13 +139,7 @@ class ITable(AbstractTable):
         Returns:
             A new table expression with the order applied.
         """
-        exprs = args_as_tuple(exprs)
-        exprs = _drop_skips(exprs)
-        if not exprs:
-            return self
-
-        resolve_names(self.source_table, exprs)
-        return Select.make(self, order_by_exprs=exprs)
+        pass
 
     def limit(self, limit: int):
         """Limit the number of rows returned by the query, using the LIMIT clause.
@@ -156,10 +147,7 @@ class ITable(AbstractTable):
         Parameters:
             limit: The maximum number of rows to return. ``SKIP`` will set no limit.
         """
-        if limit is SKIP:
-            return self
-
-        return Select.make(self, limit_expr=limit)
+        pass
 
     def join(self, target: "ITable") -> "Join":
         """Join this table with the target table.
@@ -183,11 +171,7 @@ class ITable(AbstractTable):
         Returns:
             A new table expression with the group-by applied.
         """
-        keys = args_as_tuple(keys)
-        keys = _drop_skips(keys)
-        resolve_names(self.source_table, keys)
-
-        return GroupBy(self, keys)
+        pass
 
     def _get_column(self, name: str):
         if self.schema:
@@ -209,30 +193,27 @@ class ITable(AbstractTable):
 
     def count(self) -> "Select":
         """SELECT COUNT(*) FROM self"""
-        return Select(self, [Count()])
+        pass
 
     def union(self, other: "ITable") -> "TableOp":
         """SELECT * FROM self UNION other"""
-        return TableOp("UNION", self, other)
+        pass
 
     def union_all(self, other: "ITable") -> "TableOp":
         """SELECT * FROM self UNION ALL other"""
-        return TableOp("UNION ALL", self, other)
+        pass
 
     def minus(self, other: "ITable") -> "TableOp":
         """SELECT * FROM self EXCEPT other"""
-        # aka
-        return TableOp("EXCEPT", self, other)
+        pass
 
     def intersect(self, other: "ITable") -> "TableOp":
         """SELECT * FROM self INTERSECT other"""
-        return TableOp("INTERSECT", self, other)
+        pass
 
     def alias(self, name: str) -> "TableAlias":
         """Create an alias for the table. If there already is an alias, it will be replaced."""
-        if isinstance(self, TableAlias):
-            return self.replace(name=name)
-        return TableAlias(self, name)
+        pass
 
 
 @dataclass
@@ -278,7 +259,7 @@ class LazyOps:
         return UnaryOp("-", self)
 
     def not_(self):
-        return UnaryOp("NOT ", self)
+        pass
 
     def __gt__(self, other):
         return BinBoolOp(">", [self, other])
@@ -326,7 +307,7 @@ class LazyOps:
 
     def ilike(self, other: Expr) -> ExprNode:
         """Check if the expression is like the other expression, case-insensitive, using SQL ILIKE syntax"""
-        return BinBoolOp("ILIKE", [self, other])
+        pass
 
     def in_(self, *others: Expr) -> ExprNode:
         """Check if the expression is in the list or table given
@@ -337,13 +318,7 @@ class LazyOps:
         Returns:
             A new expression representing the 'IN' operation
         """
-        others = args_as_tuple(others)
-        assert isinstance(others, tuple), f"Only lists of constants are supported for now, not {others}"
-        if len(others) == 0:
-            return False  # SQL value
-        elif len(others) == 1 and isinstance(others[0], ExprTable):
-            return InTable(self, others[0])
-        return In(self, others)
+        pass
 
     def test_regex(self, other: Expr) -> ExprNode:
         """Check if the expression matches the regex pattern.
@@ -358,7 +333,7 @@ class LazyOps:
 
     def sum(self) -> ExprNode:
         """Sum the values of the expression"""
-        return Func("SUM", [self])
+        pass
 
     def count(self, distinct: bool = False):
         """Count the number of rows in the expression
@@ -366,15 +341,15 @@ class LazyOps:
         Parameters:
             distinct (bool): If True, only count distinct rows.
         """
-        return Count(self, distinct=distinct)
+        pass
 
     def max(self):
         """Get the maximum value of the list expression"""
-        return Func("MAX", [self])
+        pass
 
     def min(self):
         """Get the minimum value of the list expression"""
-        return Func("MIN", [self])
+        pass
 
 
 @dataclass
@@ -411,13 +386,7 @@ class CaseWhen(ExprNode, LazyOps):
 
     @property
     def type(self):
-        then_types = {_expr_type(case.then) for case in self.cases}
-        if self.else_expr:
-            then_types.add(_expr_type(self.else_expr))
-        if len(then_types) > 1:
-            raise QB_TypeError(f"Non-matching types in when: {then_types}")
-        (t,) = then_types
-        return t
+        pass
 
     def when(self, *whens: Expr) -> "QB_When":
         """Add a new 'when' clause to the case expression
@@ -481,12 +450,7 @@ class BinOp(ExprNode, LazyOps):
 
     @property
     def type(self):
-        types = {_expr_type(i) for i in self.args}
-        if len(types) > 1:
-            # raise TypeError(f"Expected all args to have the same type, got {types}")
-            return Union[tuple(types)]
-        (t,) = types
-        return t
+        pass
 
 
 @dataclass
@@ -498,7 +462,7 @@ class UnaryOp(ExprNode, LazyOps):
 
     @property
     def type(self):
-        return self.expr.type
+        pass
 
 
 class BinBoolOp(BinOp):
@@ -516,9 +480,7 @@ class Column(ExprNode, LazyOps):
 
     @property
     def type(self):
-        if self.source_table.schema is None:
-            raise QueryBuilderError(f"Schema required for table {self.source_table}")
-        return self.source_table.schema[self.name]
+        pass
 
 
 class ExprTable(ExprNode, ITable):
@@ -534,11 +496,11 @@ class TablePath(ExprTable):
 
     @property
     def source_table(self):
-        return self
+        pass
 
     @property
     def name(self):
-        return self.path[-1]
+        pass
 
     def to_string(self, dialect: AbstractDialect):
         return ".".join(map(dialect.quote, self.path))
@@ -558,12 +520,7 @@ class TablePath(ExprTable):
             if_not_exists: Add a 'if not exists' clause or not. (note: not all dbs support it!)
             primary_keys: List of column names which define the primary key
         """
-
-        if source_table is None and not self.schema:
-            raise ValueError("Either schema or source table needed to create table")
-        if isinstance(source_table, TablePath):
-            source_table = source_table.select()
-        return CreateTable(self, source_table, if_not_exists=if_not_exists, primary_keys=primary_keys)
+        pass
 
     def drop(self, if_exists: bool = False):
         """Returns a query expression to delete the table.
@@ -575,7 +532,7 @@ class TablePath(ExprTable):
 
     def truncate(self):
         """Returns a query expression to truncate the table. (remove all rows)"""
-        return TruncateTable(self)
+        pass
 
     def delete_rows(self, *where_exprs: Union[Expr, Literal[SKIP]]) -> "DeleteFromTable":
         """Returns a query expression to delete rows from the table.
@@ -587,13 +544,7 @@ class TablePath(ExprTable):
         Returns:
             A new query expression to delete rows from the table.
         """
-        where_exprs = args_as_tuple(where_exprs)
-        where_exprs = _drop_skips(where_exprs)
-        if not where_exprs:
-            return self.truncate()
-
-        resolve_names(self.source_table, where_exprs)
-        return DeleteFromTable(self, where_exprs)
+        pass
 
     def update_fields(self, *where_exprs: Expr, **kv) -> "UpdateTable":
         """Returns a query expression to update fields in the table.
@@ -606,11 +557,7 @@ class TablePath(ExprTable):
             Returns:
                 A new query expression to update fields in the table.
         """
-        where_exprs = args_as_tuple(where_exprs)
-        where_exprs = _drop_skips(where_exprs)
-        resolve_names(self.source_table, where_exprs)
-        resolve_names(self.source_table, kv.values())
-        return UpdateTable(self, kv, where_exprs)
+        pass
 
     def insert_rows(self, rows: Sequence, *, columns: List[str] = None):
         """Returns a query expression to insert rows to the table, given as Python values.
@@ -619,21 +566,7 @@ class TablePath(ExprTable):
             rows: A list of tuples. Must all have the same width.
             columns: Names of columns being populated. If specified, must have the same length as the tuples.
         """
-        # TODO support expressions (now, random, etc.)
-        rows = list(rows)
-        if not rows:
-            return SKIP
-
-        if isinstance(rows[0], dict):
-            # TODO: Validate all rows are the same?
-            keys = list(rows[0].keys())
-            if not columns:
-                columns = keys
-            elif not (set(columns) <= set(rows[0].keys())):
-                raise ValueError("Keys in dictionary are not a subset of 'columns'")
-            rows = [[row.get(k) for k in columns] for row in rows]
-
-        return InsertToTable(self, ConstantTable(rows), columns=columns)
+        pass
 
     def insert_row(self, *values, columns: List[str] = None, **kw):
         """Returns a query expression to insert a single row to the table, given as Python values.
@@ -641,22 +574,7 @@ class TablePath(ExprTable):
         Parameters:
             columns: Names of columns being populated. If specified, must have the same length as 'values'
         """
-        if (not values) == (not kw):
-            raise ValueError("Must provide either positional arguments or keyword arguments, but not a mix of both.")
-        if values:
-            if len(values) == 1 and isinstance(values[0], TableType):
-                assert columns is None
-                kw = {
-                    k: v.default if isinstance(v, Options) else v
-                    for k, v in values[0]
-                    if not (isinstance(v, Options) and v.auto)
-                }
-            else:
-                return InsertToTable(self, ConstantTable([values]), columns=columns)
-
-        assert kw
-        assert not columns
-        return InsertToTable(self, ConstantTable([list(kw.values())]), columns=list(kw.keys()))
+        pass
 
     def insert_expr(self, expr: Expr):
         """Returns a query expression to insert rows to the table, given as a query expression.
@@ -664,9 +582,7 @@ class TablePath(ExprTable):
         Parameters:
             expr: query expression to from which to read the rows
         """
-        if isinstance(expr, TablePath):
-            expr = expr.select()
-        return InsertToTable(self, expr)
+        pass
 
     def time_travel(
         self, *, before: bool = False, timestamp: datetime = None, offset: int = None, statement: str = None
@@ -698,7 +614,7 @@ class ForeignKey:
 
     @property
     def type(self):
-        return self.table.schema[self.field]
+        pass
 
 
 @dataclass
@@ -710,7 +626,7 @@ class TableAlias(ExprTable):
 
     @property
     def schema(self):
-        return self.source_table.schema
+        pass
 
 
 @dataclass
@@ -726,19 +642,11 @@ SelectColumns = Sequence[Union[Expr, ellipsis]]
 
 
 def _expand_ellipsis(schema: dict, columns: SelectColumns):
-    for c in columns:
-        if c is ...:
-            # select all, i.e. *
-            yield from schema.items()
-        else:
-            yield c.name, c.type
+    pass
 
 
 def _union_dicts(*ds):
-    unioned = {}
-    for d in ds:
-        unioned.update(d)
-    return unioned
+    pass
 
 
 @dataclass
@@ -752,35 +660,16 @@ class Join(ExprNode, ITable, Root):
 
     @property
     def source_table(self):
-        return self
+        pass
 
     @property
     @cache
     def schema(self):
-        if not self.columns:
-            schemas = [t.schema for t in self.source_tables if t.schema]
-            assert schemas and all(schemas)
-            return type(schemas[0])(ChainMap(*schemas))  # TODO merge dictionaries in compliance with SQL dialect!
-
-        # TODO validate types match between both tables
-        schemas = [s.schema for s in self.source_tables]
-        d = _union_dicts(*schemas)
-        return type(schemas[0])(dict(_expand_ellipsis(d, self.columns)))
+        pass
 
     def on(self, *exprs) -> "Join":
         """Add an ON clause, for filtering the result of the cartesian product (i.e. the JOIN)"""
-        if len(exprs) == 1:
-            (e,) = exprs
-            if isinstance(e, Generator):
-                exprs = tuple(e)
-
-        exprs = _drop_skips(exprs)
-        if not exprs:
-            return self
-
-        exprs = [BinBoolOp("=", [t[e] for t in self.source_tables]) if isinstance(e, str) else e for e in exprs]
-
-        return self.replace(on_exprs=(self.on_exprs or []) + exprs)
+        pass
 
     def select(self, *exprs: Expr, **named_exprs) -> "Join":
         """Select fields to return from the JOIN operation
@@ -814,15 +703,12 @@ class GroupBy(ExprNode, ITable, Root):
 
     @property
     def source_table(self):
-        return self
+        pass
 
     @property
     @cache
     def schema(self):
-        s = self.table.schema
-        if s is None:
-            return None
-        return type(s)({c.name: c.type for c in self.keys_ + self.values_})
+        pass
 
     def __post_init__(self):
         assert self.keys_ or self.values_
@@ -836,13 +722,7 @@ class GroupBy(ExprNode, ITable, Root):
         Returns:
             A new group-by expression with the filter applied.
         """
-        exprs = args_as_tuple(exprs)
-        exprs = _drop_skips(exprs)
-        if not exprs:
-            return self
-
-        resolve_names(self.table, exprs)
-        return self.replace(having_exprs=(self.having_exprs or []) + exprs)
+        pass
 
     def agg(self, *exprs, **named_exprs) -> "GroupBy":
         """Select aggregated fields for the group-by.
@@ -854,14 +734,7 @@ class GroupBy(ExprNode, ITable, Root):
         Returns:
             A new group-by expression with the aggregated fields applied.
         """
-        exprs = args_as_tuple(exprs)
-        exprs = _drop_skips(exprs)
-
-        named_exprs = _drop_skips_dict(named_exprs)
-        exprs += _named_exprs_as_aliases(named_exprs)
-
-        resolve_names(self.table, exprs)
-        return self.replace(values_=(self.values_ or []) + exprs)
+        pass
 
 
 @dataclass
@@ -874,19 +747,16 @@ class TableOp(ExprNode, ITable, Root):
 
     @property
     def source_table(self):
-        return self
+        pass
 
     @property
     def type(self):
         # TODO ensure types of both tables are compatible
-        return self.table1.type
+        pass
 
     @property
     def schema(self):
-        s1 = self.table1.schema
-        s2 = self.table2.schema
-        assert len(s1) == len(s2)
-        return s1
+        pass
 
 
 @dataclass
@@ -914,14 +784,11 @@ class Select(ExprTable, Root):
     @property
     @cache
     def schema(self):
-        s = self.table.schema
-        if s is None or not self.columns:
-            return s
-        return type(s)(dict(_expand_ellipsis(s, self.columns)))
+        pass
 
     @property
     def source_table(self):
-        return self
+        pass
 
     @classmethod
     def make(cls, table: ITable, distinct: bool = SKIP, optimizer_hints: str = SKIP, **kwargs):
@@ -973,7 +840,7 @@ class Cte(ExprNode, ITable):
     @property
     def schema(self):
         # TODO add cte to schema
-        return self.source_table.schema
+        pass
 
 
 def _named_exprs_as_aliases(named_exprs):
@@ -1009,11 +876,11 @@ class _ResolveColumn(ExprNode, LazyOps):
 
     @property
     def type(self):
-        return self._get_resolved().type
+        pass
 
     @property
     def name(self):
-        return self._get_resolved().name
+        pass
 
     def __rsub__(self, other):
         if other is ...:
@@ -1157,25 +1024,14 @@ class Statement_MaybeReturning(Statement):
 
     @property
     def type(self):
-        if self.returning_exprs:
-            return ITable
-        return None
+        pass
 
     def returning(self, *exprs):
         """Add a 'RETURNING' clause to the current node.
 
         Note: Not all databases support this feature!
         """
-        if self.returning_exprs:
-            raise ValueError("A returning clause has already been specified")
-
-        exprs = args_as_tuple(exprs)
-        exprs = _drop_skips(exprs)
-        if not exprs:
-            return self
-
-        resolve_names(self.path, exprs)
-        return self.replace(returning_exprs=exprs)
+        pass
 
 
 @dataclass
@@ -1220,4 +1076,4 @@ class Param(ExprNode, ITable):
 
     @property
     def source_table(self):
-        return self
+        pass

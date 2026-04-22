@@ -25,11 +25,7 @@ from ..queries.compiler import CompiledCode
 
 
 def query_cursor(c, sql_code: CompiledCode) -> Optional[QueryResult]:
-    logger.debug(f"[Dremio] Executing SQL: {sql_code.code} || {sql_code.args}")
-    c.execute(sql_code.code, sql_code.args)
-
-    columns = c.description and [col[0] for col in c.description]
-    return QueryResult(c.fetchall(), columns)
+    pass
 
 
 @import_helper("dremio")
@@ -120,10 +116,7 @@ class Dialect(BaseDialect, Mixin_Schema):
 
     @staticmethod
     def nan_to_none(value: Optional[object]) -> Optional[int]:
-        if value is not None and not isinstance(value, int):
-            return None if isnan(value) else int(value)
-        else:
-            return value
+        pass
 
     def parse_type(
         self,
@@ -134,11 +127,7 @@ class Dialect(BaseDialect, Mixin_Schema):
         numeric_precision: int = None,
         numeric_scale: int = None,
     ) -> ColType:
-        datetime_precision = self.nan_to_none(datetime_precision)
-        numeric_precision = self.nan_to_none(numeric_precision)
-        numeric_scale = self.nan_to_none(numeric_scale)
-
-        return super().parse_type(table_path, col_name, type_repr, datetime_precision, numeric_precision, numeric_scale)
+        pass
 
     def set_timezone_to_utc(self) -> str:
         """Dremio does not support setting session timezone to UTC. Dremio retrieves the time or timestamp value
@@ -189,14 +178,7 @@ class Dremio(ThreadedDatabase):
 
     def _query(self, sql_code: Union[str, ThreadLocalInterpreter]):
         "Uses the standard SQL cursor interface"
-        from pyarrow._flight import FlightUnauthenticatedError
-        try:
-            return super()._query(sql_code=sql_code)
-        except FlightUnauthenticatedError as e:
-            raise ValueError(
-                'Possible reasons - Your TOKEN may have expired in the Dremio -> Account Settings -> Personal Access '
-                'Token page. Or you have not provided a username that matches the Personal Access Token: {e}'
-            ) from e
+        pass
 
     def parse_table_name(self, name: str) -> DbPath:
         path = parse_table_name(name)
@@ -204,4 +186,4 @@ class Dremio(ThreadedDatabase):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass

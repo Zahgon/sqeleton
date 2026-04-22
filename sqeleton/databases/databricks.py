@@ -89,10 +89,10 @@ class Dialect(BaseDialect):
 
     def _convert_db_precision_to_digits(self, p: int) -> int:
         # Subtracting 2 due to wierd precision issues
-        return max(super()._convert_db_precision_to_digits(p) - 2, 0)
+        pass
 
     def set_timezone_to_utc(self) -> str:
-        return "SET TIME ZONE 'UTC'"
+        pass
 
 
 class Databricks(ThreadedDatabase):
@@ -145,43 +145,10 @@ class Databricks(ThreadedDatabase):
     def _process_table_schema(
         self, path: DbPath, raw_schema: Dict[str, tuple], filter_columns: Sequence[str], where: str = None
     ):
-        accept = {i.lower() for i in filter_columns}
-        rows = [row for name, row in raw_schema.items() if name.lower() in accept]
-
-        resulted_rows = []
-        for row in rows:
-            row_type = "DECIMAL" if row[1].startswith("DECIMAL") else row[1]
-            type_cls = self.dialect.TYPE_CLASSES.get(row_type, UnknownColType)
-
-            if issubclass(type_cls, Integer):
-                row = (row[0], row_type, None, None, 0)
-
-            elif issubclass(type_cls, Float):
-                numeric_precision = math.ceil(row[2] / math.log(2, 10))
-                row = (row[0], row_type, None, numeric_precision, None)
-
-            elif issubclass(type_cls, Decimal):
-                items = row[1][8:].rstrip(")").split(",")
-                numeric_precision, numeric_scale = int(items[0]), int(items[1])
-                row = (row[0], row_type, None, numeric_precision, numeric_scale)
-
-            elif issubclass(type_cls, Timestamp):
-                row = (row[0], row_type, row[2], None, None)
-
-            else:
-                row = (row[0], row_type, None, None, None)
-
-            resulted_rows.append(row)
-
-        col_dict: Dict[str, ColType] = {row[0]: self.dialect.parse_type(path, *row) for row in resulted_rows}
-
-        self._refine_coltypes(path, col_dict, where)
-        return col_dict
+        pass
 
     def process_query_table_schema(self, path: DbPath, raw_schema: Dict[str, Tuple], refine: bool = True, refine_where: Optional[str] = None) -> Tuple[Dict[str, ColType], Optional[list]]:
-        if not refine:
-            raise NotImplementedError()
-        return self._process_table_schema(path, raw_schema, list(raw_schema), refine_where), None
+        pass
 
     def parse_table_name(self, name: str) -> DbPath:
         path = parse_table_name(name)
@@ -189,7 +156,7 @@ class Databricks(ThreadedDatabase):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass
 
     def _normalize_table_path(self, path: DbPath) -> DbPath:
         if len(path) == 1:

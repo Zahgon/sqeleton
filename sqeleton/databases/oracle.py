@@ -132,7 +132,7 @@ class Dialect(BaseDialect, Mixin_Schema, Mixin_OptimizerHints):
             return super().type_repr(t)
 
     def constant_values(self, rows) -> str:
-        return " UNION ALL ".join("SELECT %s FROM DUAL" % ", ".join(row) for row in rows)
+        pass
 
     def explain_as_text(self, query: str) -> str:
         raise NotImplementedError("Explain not yet implemented in Oracle")
@@ -146,20 +146,10 @@ class Dialect(BaseDialect, Mixin_Schema, Mixin_OptimizerHints):
         numeric_precision: int = None,
         numeric_scale: int = None,
     ) -> ColType:
-        regexps = {
-            r"TIMESTAMP\((\d)\) WITH LOCAL TIME ZONE": Timestamp,
-            r"TIMESTAMP\((\d)\) WITH TIME ZONE": TimestampTZ,
-            r"TIMESTAMP\((\d)\)": Timestamp,
-        }
-
-        for m, t_cls in match_regexps(regexps, type_repr):
-            precision = int(m.group(1))
-            return t_cls(precision=precision, rounds=self.ROUNDS_ON_PREC_LOSS)
-
-        return super().parse_type(table_path, col_name, type_repr, datetime_precision, numeric_precision, numeric_scale)
+        pass
 
     def set_timezone_to_utc(self) -> str:
-        return "ALTER SESSION SET TIME_ZONE = 'UTC'"
+        pass
 
     def current_timestamp(self) -> str:
         return "LOCALTIMESTAMP"
@@ -193,15 +183,7 @@ class Oracle(ThreadedDatabase):
             raise ConnectError(*e.args) from e
 
     def _query_cursor(self, c, sql_code: str):
-        try:
-            return super()._query_cursor(c, sql_code)
-        except self._oracle.DatabaseError as e:
-            raise QueryError(e)
+        pass
 
     def select_table_schema(self, path: DbPath) -> str:
-        schema, name = self._normalize_table_path(path)
-
-        return (
-            f"SELECT column_name, data_type, 6 as datetime_precision, data_precision as numeric_precision, data_scale as numeric_scale"
-            f" FROM ALL_TAB_COLUMNS WHERE table_name = '{name}' AND owner = '{schema}'"
-        )
+        pass

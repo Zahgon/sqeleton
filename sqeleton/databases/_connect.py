@@ -30,49 +30,7 @@ class MatchUriPath:
     database_cls: Type[Database]
 
     def match_path(self, dsn):
-        help_str = self.database_cls.CONNECT_URI_HELP
-        params = self.database_cls.CONNECT_URI_PARAMS
-        kwparams = self.database_cls.CONNECT_URI_KWPARAMS
-
-        dsn_dict = dict(urllib.parse.parse_qsl(dsn.query))
-        matches = {}
-        for param, arg in zip_longest(params, dsn.paths):
-            if param is None:
-                raise ValueError(f"Too many parts to path. Expected format: {help_str}")
-
-            optional = param.endswith("?")
-            param = param.rstrip("?")
-
-            if arg is None:
-                try:
-                    arg = dsn_dict.pop(param)
-                except KeyError:
-                    if not optional:
-                        raise ValueError(f"URI must specify '{param}'. Expected format: {help_str}")
-
-                    arg = None
-
-            assert param and param not in matches
-            matches[param] = arg
-
-        for param in kwparams:
-            try:
-                arg = dsn_dict.pop(param)
-            except KeyError:
-                raise ValueError(f"URI must specify '{param}'. Expected format: {help_str}")
-
-            assert param and arg and param not in matches, (param, arg, matches.keys())
-            matches[param] = arg
-
-        for param, value in dsn_dict.items():
-            if param in matches:
-                raise ValueError(
-                    f"Parameter '{param}' already provided as positional argument. Expected format: {help_str}"
-                )
-
-            matches[param] = value
-
-        return matches
+        pass
 
 
 DATABASE_BY_SCHEME = {
@@ -101,8 +59,7 @@ class Connect:
         self.conn_cache = WeakCache()
 
     def for_databases(self, *dbs):
-        database_by_scheme = {k: db for k, db in self.database_by_scheme.items() if k in dbs}
-        return type(self)(database_by_scheme)
+        pass
 
     def load_mixins(self, *abstract_mixins: AbstractMixin) -> Self:
         "Extend all the databases with a list of mixins that implement the given abstract mixins."
@@ -136,90 +93,14 @@ class Connect:
         - duckdb
         - dremio
         """
-
-        dsn = dsnparse.parse(db_uri)
-        if len(dsn.schemes) > 1:
-            raise NotImplementedError("No support for multiple schemes")
-        (scheme,) = dsn.schemes
-
-        if scheme == "toml":
-            toml_path = dsn.path or dsn.host
-            database = dsn.fragment
-            if not database:
-                raise ValueError("Must specify a database name, e.g. 'toml://path#database'. ")
-            with open(toml_path) as f:
-                config = toml.load(f)
-            try:
-                conn_dict = config["database"][database]
-            except KeyError:
-                raise ValueError(f"Cannot find database config named '{database}'.")
-            return self.connect_with_dict(conn_dict, thread_count)
-
-        try:
-            matcher = self.match_uri_path[scheme]
-        except KeyError:
-            raise NotImplementedError(f"Scheme '{scheme}' currently not supported")
-
-        cls = matcher.database_cls
-
-        if scheme == "databricks":
-            assert not dsn.user
-            kw = {}
-            kw["access_token"] = dsn.password
-            kw["http_path"] = dsn.path
-            kw["server_hostname"] = dsn.host
-            kw.update(dsn.query)
-        elif scheme == "duckdb":
-            kw = {}
-            kw["filepath"] = dsn.dbname
-            kw["dbname"] = dsn.user
-        else:
-            kw = matcher.match_path(dsn)
-
-            if scheme == "bigquery":
-                kw["project"] = dsn.host
-                return cls(**kw)
-
-            if scheme == "snowflake":
-                kw["account"] = dsn.host
-                assert not dsn.port
-                kw["user"] = dsn.user
-                kw["password"] = dsn.password
-            else:
-                kw["host"] = dsn.host
-                kw["port"] = dsn.port
-                kw["user"] = dsn.user
-                if dsn.password:
-                    kw["password"] = dsn.password
-
-        kw = {k: v for k, v in kw.items() if v is not None}
-
-        if issubclass(cls, ThreadedDatabase):
-            db = cls(thread_count=thread_count, **kw)
-        else:
-            db = cls(**kw)
-
-        return self._connection_created(db)
+        pass
 
     def connect_with_dict(self, d, thread_count):
-        d = dict(d)
-        driver = d.pop("driver")
-        try:
-            matcher = self.match_uri_path[driver]
-        except KeyError:
-            raise NotImplementedError(f"Driver '{driver}' currently not supported")
-
-        cls = matcher.database_cls
-        if issubclass(cls, ThreadedDatabase):
-            db = cls(thread_count=thread_count, **d)
-        else:
-            db = cls(**d)
-
-        return self._connection_created(db)
+        pass
 
     def _connection_created(self, db):
         "Nop function to be overridden by subclasses."
-        return db
+        pass
 
     def __call__(self, db_conf: Union[str, dict], thread_count: Optional[int] = 1, shared: bool = True) -> Database:
         """Connect to a database using the given database configuration.

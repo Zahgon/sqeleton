@@ -55,16 +55,7 @@ def parse_table_name(t):
 def import_helper(package: str = None, text=""):
     def dec(f):
         @wraps(f)
-        def _inner():
-            try:
-                return f()
-            except ModuleNotFoundError as e:
-                s = text
-                if package:
-                    s += f"You can install it using 'pip install sqeleton[{package}]'."
-                raise ModuleNotFoundError(f"{e}\n\n{s}\n")
-
-        return _inner
+        pass
 
     return dec
 
@@ -153,10 +144,10 @@ class Mixin_Schema(AbstractMixin_Schema):
 class Mixin_RandomSample(AbstractMixin_RandomSample):
     def random_sample_n(self, tbl: AbstractTable, size: int) -> AbstractTable:
         # TODO use a more efficient algorithm, when the table count is known
-        return tbl.order_by(Random()).limit(size)
+        pass
 
     def random_sample_ratio_approx(self, tbl: AbstractTable, ratio: float) -> AbstractTable:
-        return tbl.where(Random() < ratio)
+        pass
 
 
 class Mixin_OptimizerHints(AbstractMixin_OptimizerHints):
@@ -226,7 +217,7 @@ class BaseDialect(AbstractDialect):
     #         return f"FOREIGN KEY ({name}) REFERENCES Persons(PersonID)"
 
     def _parse_type_repr(self, type_repr: str) -> Optional[Type[ColType]]:
-        return self.TYPE_CLASSES.get(type_repr)
+        pass
 
     def parse_type(
         self,
@@ -238,45 +229,11 @@ class BaseDialect(AbstractDialect):
         numeric_scale: int = None,
     ) -> ColType:
         """ """
-
-        cls = self._parse_type_repr(type_repr)
-        if not cls:
-            return UnknownColType(type_repr)
-
-        if issubclass(cls, TemporalType):
-            return cls(
-                precision=datetime_precision if datetime_precision is not None else DEFAULT_DATETIME_PRECISION,
-                rounds=self.ROUNDS_ON_PREC_LOSS,
-            )
-
-        elif issubclass(cls, Integer):
-            return cls()
-
-        elif issubclass(cls, Boolean):
-            return cls()
-
-        elif issubclass(cls, Decimal):
-            if numeric_scale is None:
-                numeric_scale = 0  # Needed for Oracle.
-            return cls(precision=numeric_scale)
-
-        elif issubclass(cls, Float):
-            # assert numeric_scale is None
-            return cls(
-                precision=self._convert_db_precision_to_digits(
-                    numeric_precision if numeric_precision is not None else DEFAULT_NUMERIC_PRECISION
-                )
-            )
-
-        elif issubclass(cls, (Text, Native_UUID)):
-            return cls()
-
-        raise TypeError(f"Parsing {type_repr} returned an unknown type '{cls}'.")
+        pass
 
     def _convert_db_precision_to_digits(self, p: int) -> int:
         """Convert from binary precision, used by floats, to decimal precision."""
-        # See: https://en.wikipedia.org/wiki/Single-precision_floating-point_format
-        return math.floor(math.log(2**p, 10))
+        pass
 
     @classmethod
     def load_mixins(cls, *abstract_mixins) -> "Self":
@@ -318,7 +275,7 @@ class Database(AbstractDatabase[T]):
 
     @property
     def name(self):
-        return type(self).__name__
+        pass
 
     def compile(self, sql_ast):
         compiler = Compiler(self)
@@ -432,7 +389,7 @@ class Database(AbstractDatabase[T]):
         return res
 
     def enable_interactive(self):
-        self._interactive = True
+        pass
 
     def select_table_schema(self, path: DbPath) -> str:
         """Provide SQL for selecting the table schema as (name, type, date_prec, num_prec)"""
@@ -454,46 +411,20 @@ class Database(AbstractDatabase[T]):
         return d
 
     def select_table_unique_columns(self, path: DbPath) -> str:
-        schema, name = self._normalize_table_path(path)
-
-        return (
-            "SELECT column_name "
-            "FROM information_schema.key_column_usage "
-            f"WHERE table_name = '{name}' AND table_schema = '{schema}'"
-        )
+        pass
 
     def query_table_unique_columns(self, path: DbPath) -> List[str]:
-        if not self.SUPPORTS_UNIQUE_CONSTAINT:
-            raise NotImplementedError("This database doesn't support 'unique' constraints")
-        res = self.query(self.select_table_unique_columns(path), List[str])
-        return list(res)
+        pass
 
     def _process_table_schema(
         self, path: DbPath, raw_schema: Dict[str, tuple], filter_columns: Sequence[str] = None, where: str = None
     ):
-        if filter_columns is None:
-            filtered_schema = raw_schema
-        else:
-            accept = {i.lower() for i in filter_columns}
-            filtered_schema = {name: row for name, row in raw_schema.items() if name.lower() in accept}
-
-        col_dict = {row[0]: self.dialect.parse_type(path, *row) for _name, row in filtered_schema.items()}
-
-        samples = self._refine_coltypes(path, col_dict, where)
-        if samples is not None and not samples:
-            raise ValueError(f"Table {path} appears to be empty")
-
-        # Return a dict of form {name: type} after normalization
-        return col_dict
+        pass
 
     def process_query_table_schema(
         self, path: Tuple[str], raw_schema: Dict[str, Tuple], refine: bool = True, refine_where: Optional[str] = None
     ) -> Tuple[Dict[str, ColType], Optional[list]]:
-        col_dict = {name: self.dialect.parse_type(path, *row) for name, row in raw_schema.items()}
-
-        samples = self._refine_coltypes(path, col_dict, refine_where) if refine else None
-
-        return col_dict, samples
+        pass
 
     def _refine_coltypes(
         self, table_path: DbPath, col_dict: Dict[str, ColType], where: Optional[str] = None, sample_size=64
@@ -502,49 +433,7 @@ class Database(AbstractDatabase[T]):
 
         'where' restricts the rows to be sampled.
         """
-
-        text_columns = [k for k, v in col_dict.items() if isinstance(v, Text)]
-        if not text_columns:
-            return None
-
-        if isinstance(self.dialect, AbstractMixin_NormalizeValue):
-            fields = [Code(self.dialect.normalize_uuid(self.dialect.quote(c), String_UUID())) for c in text_columns]
-        else:
-            fields = this[text_columns]
-
-        samples_by_row = self.query(
-            table(*table_path).select(*fields).where(Code(where) if where else SKIP).limit(sample_size), list
-        )
-        if not samples_by_row:
-            return []
-
-        samples_by_col = list(zip(*samples_by_row))
-
-        for col_name, samples in safezip(text_columns, samples_by_col):
-            uuid_samples = [s for s in samples if s and is_uuid(s)]
-
-            if uuid_samples:
-                if len(uuid_samples) != len(samples):
-                    logger.warning(
-                        f"Mixed UUID/Non-UUID values detected in column {'.'.join(table_path)}.{col_name}, disabling UUID support."
-                    )
-                else:
-                    assert col_name in col_dict
-                    col_dict[col_name] = String_UUID()
-                    continue
-
-            if self.SUPPORTS_ALPHANUMS:  # Anything but MySQL (so far)
-                alphanum_samples = [s for s in samples if String_Alphanum.test_value(s)]
-                if alphanum_samples:
-                    if len(alphanum_samples) != len(samples):
-                        logger.debug(
-                            f"Mixed Alphanum/Non-Alphanum values detected in column {'.'.join(table_path)}.{col_name}. It cannot be used as a key."
-                        )
-                    else:
-                        assert col_name in col_dict
-                        col_dict[col_name] = String_VaryingAlphanum()
-
-        return samples_by_row
+        pass
 
     # @lru_cache()
     # def get_table_schema(self, path: DbPath) -> Dict[str, ColType]:
@@ -562,20 +451,7 @@ class Database(AbstractDatabase[T]):
         return parse_table_name(name)
 
     def _query_cursor(self, c, sql_code: CompiledCode) -> Optional[QueryResult]:
-        assert isinstance(sql_code, CompiledCode), sql_code
-        try:
-            logger.debug(f"{self.name} Executing SQL: {sql_code.code} || {sql_code.args}")
-            c.execute(sql_code.code, sql_code.args or ())
-            # insert, delete and update may return values if they have the "returning" clause.
-            if sql_code.type is not None or sql_code.code.lstrip().lower().startswith(
-                ("select", "explain", "show", "with")
-            ):
-                columns = c.description and [col[0] for col in c.description]
-                return QueryResult(c.fetchall(), columns)
-        except Exception as _e:
-            # logger.exception(e)
-            # logger.error(f'Caused by SQL: {sql_code}')
-            raise
+        pass
 
     def _query_conn(self, conn, sql_code: SqlCode) -> Optional[QueryResult]:
         c = conn.cursor()
@@ -618,11 +494,7 @@ class ThreadedDatabase(Database):
         logger.info(f"[{self.name}] Starting a threadpool, size={thread_count}.")
 
     def set_conn(self):
-        assert not hasattr(self.thread_local, "conn")
-        try:
-            self.thread_local.conn = self.create_connection()
-        except Exception as e:
-            self._init_error = e
+        pass
 
     def _query(self, sql_code: SqlCode) -> QueryResult:
         r = self._queue.submit(self._query_in_worker, sql_code)
@@ -630,9 +502,7 @@ class ThreadedDatabase(Database):
 
     def _query_in_worker(self, sql_code: SqlCode):
         "This method runs in a worker thread"
-        if self._init_error:
-            raise self._init_error
-        return self._query_conn(self.thread_local.conn, sql_code)
+        pass
 
     @abstractmethod
     def create_connection(self):
@@ -644,7 +514,7 @@ class ThreadedDatabase(Database):
 
     @property
     def is_autocommit(self) -> bool:
-        return False
+        pass
 
 
 CHECKSUM_HEXDIGITS = 15  # Must be 15 or lower, otherwise SUM() overflows

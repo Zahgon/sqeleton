@@ -8,9 +8,7 @@ from .base import TIMESTAMP_PRECISION_POS
 
 @import_helper("trino")
 def import_trino():
-    import trino
-
-    return trino
+    pass
 
 
 Mixin_MD5 = presto.Mixin_MD5
@@ -36,7 +34,7 @@ class Dialect(presto.Dialect):
     ARG_SYMBOL = "?"
 
     def set_timezone_to_utc(self) -> str:
-        return "SET TIME ZONE '+00:00'"
+        pass
 
     def uuid_value(self, u: uuid.UUID) -> str:
         return f"CAST('{u}' AS UUID)"
@@ -68,4 +66,4 @@ class Trino(presto.Presto):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass

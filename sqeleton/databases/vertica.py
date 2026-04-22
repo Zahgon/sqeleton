@@ -119,32 +119,10 @@ class Dialect(BaseDialect, Mixin_Schema):
         numeric_precision: int = None,
         numeric_scale: int = None,
     ) -> ColType:
-        timestamp_regexps = {
-            r"timestamp\(?(\d?)\)?": Timestamp,
-            r"timestamptz\(?(\d?)\)?": TimestampTZ,
-        }
-        for m, t_cls in match_regexps(timestamp_regexps, type_repr):
-            precision = int(m.group(1)) if m.group(1) else 6
-            return t_cls(precision=precision, rounds=self.ROUNDS_ON_PREC_LOSS)
-
-        number_regexps = {
-            r"numeric\((\d+),(\d+)\)": Decimal,
-        }
-        for m, n_cls in match_regexps(number_regexps, type_repr):
-            _prec, scale = map(int, m.groups())
-            return n_cls(scale)
-
-        string_regexps = {
-            r"varchar\((\d+)\)": Text,
-            r"char\((\d+)\)": Text,
-        }
-        for m, n_cls in match_regexps(string_regexps, type_repr):
-            return n_cls()
-
-        return super().parse_type(table_path, col_name, type_repr, datetime_precision, numeric_precision)
+        pass
 
     def set_timezone_to_utc(self) -> str:
-        return "SET TIME ZONE TO 'UTC'"
+        pass
 
     def current_timestamp(self) -> str:
         return "current_timestamp(6)"
@@ -172,10 +150,4 @@ class Vertica(ThreadedDatabase):
             raise ConnectError(*e.args) from e
 
     def select_table_schema(self, path: DbPath) -> str:
-        schema, name = self._normalize_table_path(path)
-
-        return (
-            "SELECT column_name, data_type, datetime_precision, numeric_precision, numeric_scale "
-            "FROM V_CATALOG.COLUMNS "
-            f"WHERE table_name = '{name}' AND table_schema = '{schema}'"
-        )
+        pass

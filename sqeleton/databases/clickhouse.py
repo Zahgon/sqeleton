@@ -137,21 +137,10 @@ class Dialect(BaseDialect):
     def _convert_db_precision_to_digits(self, p: int) -> int:
         # Done the same as for PostgreSQL but need to rewrite in another way
         # because it does not help for float with a big integer part.
-        return super()._convert_db_precision_to_digits(p) - 2
+        pass
 
     def _parse_type_repr(self, type_repr: str) -> Optional[Type[ColType]]:
-        nullable_prefix = "Nullable("
-        if type_repr.startswith(nullable_prefix):
-            type_repr = type_repr[len(nullable_prefix) :].rstrip(")")
-
-        if type_repr.startswith("Decimal"):
-            type_repr = "Decimal"
-        elif type_repr.startswith("FixedString"):
-            type_repr = "FixedString"
-        elif type_repr.startswith("DateTime64"):
-            type_repr = "DateTime64"
-
-        return self.TYPE_CLASSES.get(type_repr)
+        pass
 
     # def timestamp_value(self, t: DbTime) -> str:
     #     # return f"'{t}'"
@@ -194,4 +183,4 @@ class Clickhouse(ThreadedDatabase):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass

@@ -67,15 +67,13 @@ class IKey(ABC):
         "Return the equivalent Python type of the key"
 
     def make_value(self, value):
-        return self.python_type(value)
+        pass
 
 
 class Decimal(FractionalType, IKey):  # Snowflake may use Decimal as a key
     @property
     def python_type(self) -> type:
-        if self.precision == 0:
-            return int
-        return decimal.Decimal
+        pass
 
 
 class Boolean(ColType, IKey):
@@ -106,14 +104,10 @@ class String_UUID(ColType_UUID, StringType):
 class String_Alphanum(ColType_Alphanum, StringType):
     @staticmethod
     def test_value(value: str) -> bool:
-        try:
-            ArithAlphanumeric(value)
-            return True
-        except ValueError:
-            return False
+        pass
 
     def make_value(self, value):
-        return self.python_type(value)
+        pass
 
 
 class String_VaryingAlphanum(String_Alphanum):
@@ -125,11 +119,7 @@ class String_FixedAlphanum(String_Alphanum):
     length: int
 
     def make_value(self, value):
-        if len(value) != self.length:
-            raise ValueError(
-                f"Expected alphanumeric value of length {self.length}, but got '{value}'."
-            )
-        return self.python_type(value, max_len=self.length)
+        pass
 
 
 @dataclass

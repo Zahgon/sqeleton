@@ -19,9 +19,7 @@ CONN_EDITOR_HELP = """CONFIG_PATH - Path to a TOML config file of db connections
 @main.command(no_args_is_help=True, help=CONN_EDITOR_HELP)
 @click.argument("config_path", required=True)
 def conn_editor(config_path):
-    from .conn_editor import main
-
-    return main(config_path)
+    pass
 
 
 if __name__ == "__main__":

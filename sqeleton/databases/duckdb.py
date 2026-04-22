@@ -64,10 +64,10 @@ class Mixin_NormalizeValue(AbstractMixin_NormalizeValue):
 
 class Mixin_RandomSample(AbstractMixin_RandomSample):
     def random_sample_n(self, tbl: AbstractTable, size: int) -> AbstractTable:
-        return code("SELECT * FROM ({tbl}) USING SAMPLE {size};", tbl=tbl, size=size)
+        pass
 
     def random_sample_ratio_approx(self, tbl: AbstractTable, ratio: float) -> AbstractTable:
-        return code("SELECT * FROM ({tbl}) USING SAMPLE {percent}%;", tbl=tbl, percent=int(100 * ratio))
+        pass
 
 
 class Mixin_Regex(AbstractMixin_Regex):
@@ -110,7 +110,7 @@ class Dialect(BaseDialect, Mixin_Schema):
 
     def _convert_db_precision_to_digits(self, p: int) -> int:
         # Subtracting 2 due to wierd precision issues in PostgreSQL
-        return super()._convert_db_precision_to_digits(p) - 2
+        pass
 
     def parse_type(
         self,
@@ -121,18 +121,10 @@ class Dialect(BaseDialect, Mixin_Schema):
         numeric_precision: int = None,
         numeric_scale: int = None,
     ) -> ColType:
-        regexps = {
-            r"DECIMAL\((\d+),(\d+)\)": Decimal,
-        }
-
-        for m, t_cls in match_regexps(regexps, type_repr):
-            precision = int(m.group(2))
-            return t_cls(precision=precision)
-
-        return super().parse_type(table_path, col_name, type_repr, datetime_precision, numeric_precision, numeric_scale)
+        pass
 
     def set_timezone_to_utc(self) -> str:
-        return "SET GLOBAL TimeZone='UTC'"
+        pass
 
     def current_timestamp(self) -> str:
         return "current_timestamp"
@@ -151,11 +143,11 @@ class DuckDB(Database):
 
     @property
     def is_autocommit(self) -> bool:
-        return True
+        pass
 
     def _query(self, sql_code: Union[str, ThreadLocalInterpreter]):
         "Uses the standard SQL cursor interface"
-        return self._query_conn(self._conn, sql_code)
+        pass
 
     def close(self):
         super().close()
@@ -169,16 +161,7 @@ class DuckDB(Database):
             raise ConnectError(*e.args) from e
 
     def select_table_schema(self, path: DbPath) -> str:
-        database, schema, table = self._normalize_table_path(path)
-
-        info_schema_path = ["information_schema", "columns"]
-        if database:
-            info_schema_path.insert(0, database)
-
-        return (
-            f"SELECT column_name, data_type, datetime_precision, numeric_precision, numeric_scale FROM {'.'.join(info_schema_path)} "
-            f"WHERE table_name = '{table}' AND table_schema = '{schema}'"
-        )
+        pass
 
     def _normalize_table_path(self, path: DbPath) -> DbPath:
         if len(path) == 1:

@@ -77,12 +77,7 @@ def table(*path: str, schema: SchemaInput = None) -> TablePath:
 
 
 def table_from_sqlmodel(cls: type) -> TablePath:
-    import sqlmodel
-
-    assert issubclass(cls, sqlmodel.SQLModel)
-    table_name = cls.__name__.lower()
-    schema = cls.__annotations__
-    return table(table_name, schema=schema)
+    pass
 
 
 def or_(*exprs: Expr):
@@ -123,7 +118,7 @@ def max_(expr: Expr):
 
 def exists(expr: Expr):
     """Call EXISTS(expr)"""
-    return Exists(expr)
+    pass
 
 
 def if_(cond: Expr, then: Expr, else_: Optional[Expr] = None):
@@ -165,12 +160,7 @@ def coalesce(*exprs):
 
 
 def insert_rows_in_batches(db, tbl: TablePath, rows, *, columns=None, batch_size=1024 * 8):
-    assert batch_size > 0
-    rows = list(rows)
-
-    while rows:
-        batch, rows = rows[:batch_size], rows[batch_size:]
-        db.query(tbl.insert_rows(batch, columns=columns))
+    pass
 
 
 def current_timestamp():
